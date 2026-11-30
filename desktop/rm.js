@@ -189,6 +189,9 @@ function criarRm({ registrarLog, backend, avisar, encerrando, aoMudar = () => {}
         definirEstado("fora");
       }
     });
+    // a pagina do RM nunca pode SEGURAR o fechamento ("deseja sair desta pagina?"): com a janela
+    // escondida, isso deixava o sistema vivo invisivel e o proximo abrir nao mostrava nada
+    janelaRm.webContents.on("will-prevent-unload", (evento) => evento.preventDefault());
     // fechar a janela do RM so a esconde (o login continua guardado)
     janelaRm.on("close", (evento) => {
       if (!encerrando()) {

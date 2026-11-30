@@ -357,6 +357,25 @@ async function prepararAplicativo() {
   }
 }
 
+/**
+ * Fechar a janela principal encerra o sistema INTEIRO (2026-11-30: a janela escondida do RM
+ * as vezes segurava o fechamento; o processo ficava vivo invisivel e, ao abrir de novo, a
+ * "instancia unica" nao deixava nada aparecer). Fecha as outras janelas a forca e, se mesmo
+ * assim algo travar, sai em 5 s.
+ */
+function fecharTudo() {
+  encerrando = true;
+  for (const outra of BrowserWindow.getAllWindows()) {
+    if (!outra.isDestroyed()) outra.destroy();
+  }
+  app.quit();
+  setTimeout(() => {
+    registrarLog("WARN", "o sistema nao fechou sozinho em 5 s: saindo a forca");
+    encerrarBackend();
+    app.exit(0);
+  }, 5000).unref();
+}
+
 function criarJanela() {
   const area = screen.getPrimaryDisplay().workAreaSize;
   janela = new BrowserWindow({
@@ -421,10 +440,17 @@ function criarJanela() {
   });
   marco("janela-criada");
   janela.loadFile(path.join(__dirname, "..", "frontend", "html", "carregando.html"));
+  // computador lento: a tela de carregamento aparece em ate 1,5 s mesmo sem o "pronto para mostrar"
+  setTimeout(() => {
+    if (janela && !janela.isDestroyed() && !janela.isVisible()) {
+      marco("janela-visivel-por-tempo");
+      janela.show();
+      janela.focus();
+    }
+  }, 1500);
   janela.on("closed", () => {
     janela = null;
-    // a janela escondida do RM nao segura o sistema aberto
-    app.quit();
+    fecharTudo();
   });
 }
 
@@ -638,10 +664,17 @@ function iniciarInstancia() {
   app.on("second-instance", (_evento, argv) => {
     // o que espera o antigo fechar nao puxa a janela (ele tenta de novo a cada meio segundo)
     if (argv.includes(ARG_REABRIR)) return;
-    if (janela) {
+    if (janela && !janela.isDestroyed()) {
       if (janela.isMinimized()) janela.restore();
+      if (!janela.isVisible()) janela.show();
       janela.focus();
+      return;
     }
+    // sistema vivo SEM janela (preso fechando): em vez de nao mostrar nada, reinicia
+    registrarLog("WARN", "abriram o sistema de novo e ele estava sem janela: reiniciando");
+    encerrarBackend();
+    app.relaunch();
+    app.exit(0);
   });
 
   app.whenReady()
@@ -650,18 +683,6 @@ function iniciarInstancia() {
       // identidade propria no Windows: agrupa na barra de tarefas com o emblema
       // do sistema (e nao como "Electron")
       app.setAppUserModelId("br.com.chaveirouniversal.garantias");
-      // automacoes do sistema instalado: abrir com o Windows e, nesse inicio
-      // automatico, abrir o Chrome no e-mail da firma (configuracoes.json)
-      try {
-        const config = automacoes.lerConfiguracoes(path.dirname(caminhoBanco()), registrarLog);
-        if (config.cupomAutomaticoRm === false) rm.parar("desligado no configuracoes.json");
-        rm.definirImpressora(config.impressoraCupom);
-        registrarLog("INFO", `[rm] impressora do cupom: ${config.impressoraCupom}`);
-        automacoes.configurarInicioComWindows(app, config, registrarLog);
-        automacoes.abrirEmailSeInicioAutomatico(process.argv, config, shell, registrarLog);
-      } catch (erro) {
-        registrarLog("WARN", `automacoes de inicio nao aplicadas: ${erro && erro.message}`);
-      }
       // A janela aparece imediatamente (tela de carregamento); o backend
       // Java/SQLite sobe em paralelo e a interface so e liberada quando a
       // API responder com o banco ja inicializado.
@@ -669,6 +690,22 @@ function iniciarInstancia() {
       prepararAplicativo().catch(() => {
         // estado 'falhou' ja registrado; a tela oferece tentar novamente/fechar
       });
+      // automacoes (le o configuracoes.json e consulta o registro do Windows com reg.exe):
+      // DEPOIS de a janela comecar a abrir, para nunca atrasar a tela de carregamento
+      setTimeout(() => {
+        // automacoes do sistema instalado: abrir com o Windows e, nesse inicio
+        // automatico, abrir o Chrome no e-mail da firma (configuracoes.json)
+        try {
+          const config = automacoes.lerConfiguracoes(path.dirname(caminhoBanco()), registrarLog);
+          if (config.cupomAutomaticoRm === false) rm.parar("desligado no configuracoes.json");
+          rm.definirImpressora(config.impressoraCupom);
+          registrarLog("INFO", `[rm] impressora do cupom: ${config.impressoraCupom}`);
+          automacoes.configurarInicioComWindows(app, config, registrarLog);
+          automacoes.abrirEmailSeInicioAutomatico(process.argv, config, shell, registrarLog);
+        } catch (erro) {
+          registrarLog("WARN", `automacoes de inicio nao aplicadas: ${erro && erro.message}`);
+        }
+      }, 0);
     })
     .catch((erro) => {
       dialog.showErrorBox(NOME_APP, String(erro));

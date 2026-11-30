@@ -18,7 +18,8 @@
     "jre": "node instalador/gerar-jre.js",
     "instalador": "node instalador/empacotar.js",
     "publicar": "node instalador/publicar.js",
-    "test:automacoes": "node desktop/teste-automacoes.js"
+    "test:automacoes": "node desktop/teste-automacoes.js",
+    "test:fechar": "node desktop/teste-fechar.js"
   },
   "devDependencies": {
     "@tailwindcss/container-queries": "^0.1.1",

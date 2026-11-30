@@ -256,3 +256,11 @@ Registro das decisões de negócio e de arquitetura do Sistema de Garantias. Mai
 ## 2026-11-26 — Depois de salvar, volta ao TÉCNICO; produto CHAVE COMPLETA (banco v12)
 - Depois do OK do GARANTIA SALVA o foco ia para a placa (e o pop-up do cupom vinha por cima). Agora, quando o pop-up do cupom e qualquer aviso fecham, o formulário recomeça no TÉCNICO com a lista aberta, igual à primeira garantia (`focarDepoisDosPopups`). Se a pessoa já clicou noutro campo, não mexe.
 - v12: produto CHAVE COMPLETA na lista do cadastro (`INSERT OR IGNORE`, PRODUTO DO RM PARA QUALQUER CARRO = "CHAVE COMPLETA"). No cupom, pega a chave completa do carro se o nome no RM tiver COMPLETA + marca/modelo; senão a "CHAVE COMPLETA" padrão.
+
+## 2026-11-30 — BUG GRAVE: o sistema não abria (nem a tela de carregamento)
+- Causa: a janela ESCONDIDA do RM (o site do RM/UpLife) podia segurar o fechamento ("deseja sair desta página?"). Ao fechar o sistema, a janela principal sumia mas o processo ficava vivo, invisível; ao abrir de novo, a "instância única" mandava a nova abertura embora e nada aparecia, até o processo preso morrer. Reproduzido em `desktop/teste-fechar.js` (antes: processo preso 60 s+; depois: encerra em ~2 ms).
+- Correções (`desktop/main.js`, `desktop/rm.js`):
+  1. a página do RM não pode mais segurar o fechamento (`will-prevent-unload` → liberado);
+  2. fechar a janela principal destrói todas as janelas e sai; se algo travar, sai à força em 5 s (`fecharTudo`);
+  3. abriram de novo e o processo vivo está sem janela: ele se reinicia sozinho (`app.relaunch`);
+  4. a tela de carregamento aparece em até 1,5 s mesmo sem o "pronto para mostrar", e as automações de início (configuracoes.json, `reg.exe`) rodam DEPOIS de a janela começar a abrir.

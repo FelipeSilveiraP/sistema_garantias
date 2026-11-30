@@ -25,6 +25,7 @@ mvn -f backend/pom.xml test -Dtest=GarantiaServiceTest  # uma classe
 npx electron desktop/smoke.js            # todas as telas com banco/Downloads temporarios; capturas em docs/responsivo/
 npx electron desktop/smoke-boot.js       # tempos de boot + clique/digitacao reais (nao usar a maquina enquanto roda)
 node desktop/teste-persistencia.js       # cold start: dados sobrevivem ao reinicio do backend
+node desktop/teste-fechar.js             # fechar encerra TUDO mesmo se a pagina do RM segurar (bug 2026-11-30)
 npm run test:frontend                    # mascaras + filtros + automacoes (sem Electron)
 mvn -f backend/pom.xml -P seguranca -DskipTests package spotbugs:check   # SpotBugs + Find Security Bugs (ver docs/seguranca.md)
 npm run instalador                       # instalador Windows com Java embutido (ver docs/instalacao.md)
