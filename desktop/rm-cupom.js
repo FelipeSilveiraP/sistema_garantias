@@ -132,27 +132,48 @@ function escolherDoCarro(produtos, nomeRm, marca, modelo) {
   return melhor;
 }
 
-/** Produto do carro da garantia no RM: busca pela marca e pelo modelo e escolhe. */
+/**
+ * Tempo MAXIMO para achar o produto do carro (2026-11-30: na loja o cupom ficou parado em
+ * "Procurando os produtos" — as buscas extras pela marca/modelo podiam esperar 30 s cada).
+ * Passou disso, o cupom segue na hora com o PRODUTO DO RM PARA QUALQUER CARRO.
+ */
+const PRAZO_BUSCA_CARRO_MS = Number(process.env.FINDESK_RM_BUSCA_CARRO_MS) || 8000;
+
+/** Produto do carro da garantia no RM (ou null): primeiro pelo MODELO; sem achar, pela MARCA. */
 async function acharProdutoDoCarro(chamar, contexto, item, marca, modelo) {
   if (item.peca || (!marca && !modelo)) return null;
   const apelidos = marca ? (APELIDOS_MARCA[normalizar(marca)] || [marca]) : [];
   const termos = [...(modelo ? termosModelo(modelo, apelidos).slice(0, 1) : []), ...apelidos];
+  const limite = Date.now() + PRAZO_BUSCA_CARRO_MS;
   const vistos = new Map();
   for (const termo of termos) {
+    const falta = limite - Date.now();
+    if (falta <= 0) break;
     const consulta = new URLSearchParams({
-      pageSize: "100",
+      pageSize: "50",
       q: termo,
       tabelaPrecoId: contexto.tabelaPrecoId,
       companyId: contexto.companyId,
       mixDoPdv: "true",
     });
-    const resposta = await chamar("GET", `/v1/produtos?${consulta}`);
-    // busca do carro e um "a mais": se falhar, o cupom segue com o NOME NO RM
-    if (resposta.status < 200 || resposta.status >= 300) continue;
-    const dados = conferir(resposta, `pesquisar ${termo}`);
-    for (const p of (dados && dados.items) || []) {
+    let tempo;
+    const resposta = await Promise.race([
+      chamar("GET", `/v1/produtos?${consulta}`).catch((erro) => {
+        // CANCELAR / PARAR TUDO apertado: para tudo (nao e falha de rede)
+        if (erro && erro.constructor && erro.constructor.name === "Cancelado") throw erro;
+        return { status: 0, dados: null };
+      }),
+      new Promise((ok) => { tempo = setTimeout(() => ok({ status: 0, dados: null }), falta); }),
+    ]);
+    clearTimeout(tempo);
+    // busca do carro e um "a mais": falhou ou demorou, o cupom segue com o produto padrao
+    if (resposta.status < 200 || resposta.status >= 300 || !resposta.dados || resposta.dados.ok === false) continue;
+    for (const p of (resposta.dados.data && resposta.dados.data.items) || []) {
       if (!vistos.has(p.id)) vistos.set(p.id, p);
     }
+    const achado = escolherDoCarro([...vistos.values()], item.nomeRm, marca, modelo);
+    // com o MODELO no nome nao tem como melhorar: para aqui (menos pedidos ao RM)
+    if (achado && modelo && termosModelo(modelo, apelidos).some((m) => temTermo(achado.descricao, m))) return achado;
   }
   return escolherDoCarro([...vistos.values()], item.nomeRm, marca, modelo);
 }

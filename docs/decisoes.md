@@ -264,3 +264,7 @@ Registro das decisões de negócio e de arquitetura do Sistema de Garantias. Mai
   2. fechar a janela principal destrói todas as janelas e sai; se algo travar, sai à força em 5 s (`fecharTudo`);
   3. abriram de novo e o processo vivo está sem janela: ele se reinicia sozinho (`app.relaunch`);
   4. a tela de carregamento aparece em até 1,5 s mesmo sem o "pronto para mostrar", e as automações de início (configuracoes.json, `reg.exe`) rodam DEPOIS de a janela começar a abrir.
+
+## 2026-11-30 — Cupom parado em "Procurando os produtos no RM"
+- Foto da loja (garantia 834, TROCA CARCAÇA + PILHA): a busca do produto do CARRO (2026-11-25) fazia até 4 pesquisas extras no RM (modelo + CHEVROLET/GM/CHEV, 100 por página) e cada uma podia esperar 30 s.
+- Agora: prazo TOTAL de 8 s para achar o produto do carro (`PRAZO_BUSCA_CARRO_MS`); passou, segue na hora com o PRODUTO DO RM PARA QUALQUER CARRO. Busca primeiro o modelo e para ali se achar; 50 por página (igual às buscas que já funcionavam). CANCELAR durante a busca continua cancelando.

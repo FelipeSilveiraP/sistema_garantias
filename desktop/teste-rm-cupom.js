@@ -123,6 +123,35 @@ function rmFalso(opcoes = {}) {
     assert.deepStrictEqual(venda.corpo.itens.map((i) => i.produtoId), ["c-onix", "pilha"]);
     assert.strictEqual(venda.corpo.totalMostrado, 150);
   });
+  await caso("RM lento na busca do carro: em ate 8 s segue com o produto padrao (nao fica parado)", async () => {
+    process.env.FINDESK_RM_BUSCA_CARRO_MS = "300"; // o prazo e lido ao carregar: usa um modulo novo
+    delete require.cache[require.resolve("./rm-cupom")];
+    const rmc = require("./rm-cupom");
+    const base = rmFalso({ produtos: CATALOGO });
+    let buscasDoCarro = 0;
+    const chamar = (metodo, caminho, corpo) => {
+      const q = new URL(`https://x${caminho}`).searchParams.get("q");
+      if (metodo === "GET" && q && q !== "CARCAÇA CANIVETE" && q !== "CARCAÇA") {
+        buscasDoCarro++;
+        return new Promise(() => {}); // o RM nunca responde a busca pela marca/modelo
+      }
+      return base.chamar(metodo, caminho, corpo);
+    };
+    const inicio = Date.now();
+    await rmc.emitirNoRm({ ...PEDIDO, marca: "CHEVROLET", modelo: "ONIX", itens: [{ nomeRm: "CARCAÇA CANIVETE", quantidade: 1, valorUnitario: 150 }], total: 150 }, chamar, CONTEXTO, {});
+    assert.ok(Date.now() - inicio < 3000, `demorou ${Date.now() - inicio} ms`);
+    assert.strictEqual(buscasDoCarro, 1, "parou de buscar quando o prazo acabou");
+    const venda = base.pedidos.find((x) => x.caminho === "/v1/pdv/vendas");
+    assert.deepStrictEqual(venda.corpo.itens.map((i) => i.produtoId), ["c-generico"]);
+    delete process.env.FINDESK_RM_BUSCA_CARRO_MS;
+    delete require.cache[require.resolve("./rm-cupom")];
+  });
+  await caso("modelo achado na 1a busca: nao faz as buscas pela marca", async () => {
+    const rm = rmFalso({ produtos: CATALOGO });
+    await emitirNoRm({ ...PEDIDO, marca: "CHEVROLET", modelo: "ONIX", itens: [{ nomeRm: "CARCAÇA CANIVETE", quantidade: 1, valorUnitario: 150 }], total: 150 }, rm.chamar, CONTEXTO, {});
+    const buscas = rm.pedidos.filter((x) => x.caminho.startsWith("/v1/produtos")).map((x) => new URL(`https://x${x.caminho}`).searchParams.get("q"));
+    assert.deepStrictEqual(buscas, ["ONIX"]);
+  });
   await caso("venda de carro sem produto proprio: usa o NOME NO RM (como antes)", async () => {
     const rm = rmFalso({ produtos: CATALOGO });
     await emitirNoRm({ ...PEDIDO, marca: "TOYOTA", modelo: "HILUX", itens: [{ nomeRm: "CARCAÇA CANIVETE", quantidade: 1, valorUnitario: 150 }], total: 150 }, rm.chamar, CONTEXTO, {});
