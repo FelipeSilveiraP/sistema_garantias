@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 public class DatabaseInitializer {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseInitializer.class);
-    private static final int VERSAO_ATUAL = 12;
+    private static final int VERSAO_ATUAL = 13;
 
     /** Listas iniciais, iguais as do VBA (frmControleGarantias V17.1); editaveis no sistema. */
     static final List<String> TECNICOS = List.of("FELIPE", "RENATO", "JONATAN", "HABNER", "LUÍS", "CARLOS H.", "CARLOS A.");
@@ -135,6 +135,10 @@ public class DatabaseInitializer {
             // produto CHAVE COMPLETA na lista do cadastro (pedido do usuario, 2026-11-26; existe no RM/UpLife).
             // OR IGNORE: se a loja ja criou um com esse nome, fica o dela
             case 12 -> List.of("INSERT OR IGNORE INTO servicos (nome, preco_centavos, nome_rm, ativo) VALUES ('CHAVE COMPLETA', 0, 'CHAVE COMPLETA', 1)");
+            // CHAVE COMPLETA PARALELA (pedido do usuario, 2026-12-01): no cupom do RM sai como a CHAVE COMPLETA
+            // (a do carro, se o nome no RM tiver a marca/modelo; senao a CHAVE COMPLETA padrao)
+            case 13 -> List.of("INSERT OR IGNORE INTO servicos (nome, preco_centavos, nome_rm, ativo)"
+                    + " VALUES ('CHAVE COMPLETA PARALELA (VVDI/KD/POSITRON...)', 0, 'CHAVE COMPLETA', 1)");
             default -> throw new IllegalStateException("migracao desconhecida: " + versao);
         };
     }

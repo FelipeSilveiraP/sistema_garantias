@@ -268,3 +268,6 @@ Registro das decisões de negócio e de arquitetura do Sistema de Garantias. Mai
 ## 2026-11-30 — Cupom parado em "Procurando os produtos no RM"
 - Foto da loja (garantia 834, TROCA CARCAÇA + PILHA): a busca do produto do CARRO (2026-11-25) fazia até 4 pesquisas extras no RM (modelo + CHEVROLET/GM/CHEV, 100 por página) e cada uma podia esperar 30 s.
 - Agora: prazo TOTAL de 8 s para achar o produto do carro (`PRAZO_BUSCA_CARRO_MS`); passou, segue na hora com o PRODUTO DO RM PARA QUALQUER CARRO. Busca primeiro o modelo e para ali se achar; 50 por página (igual às buscas que já funcionavam). CANCELAR durante a busca continua cancelando.
+
+## 2026-12-01 — Produto CHAVE COMPLETA PARALELA (VVDI/KD/POSITRON...) (banco v13)
+- Novo na lista do cadastro. No cupom do RM sai como a CHAVE COMPLETA, igual à CHAVE COMPLETA: PRODUTO DO RM PARA QUALQUER CARRO = "CHAVE COMPLETA" (a do carro se o nome no RM tiver COMPLETA + marca/modelo; senão a padrão). `INSERT OR IGNORE`.
