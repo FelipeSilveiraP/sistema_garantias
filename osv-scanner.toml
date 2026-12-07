@@ -10,3 +10,8 @@ reason = "CVE-2026-47884 no XsltView do Spring MVC: o sistema nao usa XsltView (
 id = "GHSA-j9f9-w8pj-32f8"
 ignoreUntil = 2027-03-01
 reason = "CVE-2026-47890 em Server-Sent Events com fragmentos de view: o sistema nao usa SSE nem views. Correcao so no Spring 7 (Spring Boot 4)."
+
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2027-03-01
+reason = "CVE-2026-59281 (XSS via EscapedErrors ao mostrar erros de formulario em HTML): o servidor so responde JSON, nao usa Errors/BindingResult nem getFieldErrors() (teste AlertasAceitosTest). Correcao aberta so no Spring 7 (Spring Boot 4)."

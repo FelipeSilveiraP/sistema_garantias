@@ -123,9 +123,12 @@ diálogos só por `dialogos.ts`; reajuste, cupom, contas e importação já em t
   `npm audit` aponta falhas ao **extrair arquivos baixados**. Elas rodam só no computador de
   quem gera o instalador, nunca na loja. Atualizar para o `electron-builder` 26 muda a
   configuração do instalador e precisa ser testado no Windows — fica para uma entrega própria.
-- **Spring MVC** (2 alertas, CVE-2026-47884 e CVE-2026-47890): em recursos que o sistema não
-  usa (XsltView e streaming SSE); só têm correção no Spring 7. Aceitos até 2027-03-01 em
-  `osv-scanner.toml` (depois disso o CI volta a cobrar).
+- **Spring MVC** (3 alertas, CVE-2026-47884, CVE-2026-47890 e CVE-2026-59281): em recursos que
+  o sistema não usa (XsltView, streaming SSE e erros de formulário mostrados em HTML — o servidor
+  só responde JSON, só para o próprio computador e com token); só têm correção aberta no Spring 7.
+  Aceitos até 2027-03-01 em `osv-scanner.toml` (depois disso o CI volta a cobrar); o teste
+  `AlertasAceitosTest` falha se o código passar a usar esses recursos. Correção definitiva:
+  migrar para o Spring Boot 4 antes de 2027-03-01.
 - **"E-mail não encontrado"** no Esqueci o PIN confirma se um e-mail tem conta. Mantido de
   propósito (ajuda quem errou a digitação); o limite de pedidos impede testar em massa.
 - Quem tem acesso ao Windows da loja com o sistema aberto e uma sessão de admin pode fazer

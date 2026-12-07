@@ -2,7 +2,7 @@
 
 > Máximo 30 linhas. **Reescreva** este arquivo a cada entrega (sem histórico — decisões vão em `decisoes.md`).
 
-**Atualizado em:** 2026-11-23 — **1.4.x** na `main`; instalador gerado pelo GitHub em **Releases** a cada envio (versão automática); o sistema se atualiza sozinho pelo GitHub (botão ATUALIZAR)
+**Atualizado em:** 2026-12-07 — **1.4.x** na `main`; instalador gerado pelo GitHub em **Releases** a cada envio (versão automática); o sistema se atualiza sozinho pelo GitHub (botão ATUALIZAR)
 
 ## Situação
 - Projeto irmão do Sistema de Contas a Pagar (Electron + TS puro + Spring Boot 3.5/Java 21 + SQLite WAL), substitui a planilha `GARANTIAS-AAAA.xlsm`.
@@ -12,10 +12,10 @@
 - **Não abre sozinho com o Windows** (desde a 1.4.6): o instalador e o próprio sistema apagam o cadastro de inicialização das versões antigas.
 
 - **O QUE MUDOU (2026-11-23):** depois de cada atualização o Menu mostra o que foi feito (lista dos commits feat/fix). Cupom do RM funcionando na loja (confirmado pelo usuário).
-
 - **Banco v10 (2026-11-23):** revisão de gatilhos, auditoria completa e transações do PIN (ver `decisoes.md`).
 
 ## Próximos passos
+- **Antes de 2027-03-01:** migrar para o Spring Boot 4 (os 3 alertas do Spring aceitos em `osv-scanner.toml` vencem nessa data e a checagem semanal volta a falhar).
 - **Sincronizar com o RM (pedido 2026-11-23):** clientes e produtos nos dois sentidos — aguardando as respostas do usuário (ver conversa).
 - Instalar na loja a 1ª versão baixada de Releases (depois disso as próximas chegam pelo botão ATUALIZAR).
 - Assinar o `versao.json` das atualizações pelo Drive (risco médio, `docs/seguranca.md` §6).

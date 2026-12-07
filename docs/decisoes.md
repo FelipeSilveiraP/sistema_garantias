@@ -271,3 +271,8 @@ Registro das decisões de negócio e de arquitetura do Sistema de Garantias. Mai
 
 ## 2026-12-01 — Produto CHAVE COMPLETA PARALELA (VVDI/KD/POSITRON...) (banco v13)
 - Novo na lista do cadastro. No cupom do RM sai como a CHAVE COMPLETA, igual à CHAVE COMPLETA: PRODUTO DO RM PARA QUALQUER CARRO = "CHAVE COMPLETA" (a do carro se o nome no RM tiver COMPLETA + marca/modelo; senão a padrão). `INSERT OR IGNORE`.
+
+## 2026-12-07 — E-mail "some jobs were not successful" (checagem semanal de segurança)
+- A checagem automática de toda segunda (`testes.yml`, `schedule` às 6h de Brasília; o GitHub atrasou e rodou às 19h) acusou um alerta NOVO, publicado na base do GitHub depois da última checagem: CVE-2026-59281 / GHSA-549f-4rpc-3rw9 em `spring-web` 6.2.19 (XSS ao mostrar erros de formulário em HTML com `EscapedErrors`/`getFieldErrors()`). Testes no Windows e CodeQL passaram; nada mudou no código nem na loja.
+- Não se aplica: o servidor só responde JSON (8 `@RestController`), só para o próprio computador e com token; não usa `Errors`/`BindingResult`/`getFieldErrors()` nem páginas montadas no servidor. Correção aberta só no Spring 7 (Spring Boot 4). Aceito até 2027-03-01 em `osv-scanner.toml`, igual aos 2 alertas do Spring de 2026-11-15; novo teste `AlertasAceitosTest` falha se o código passar a usar esses recursos.
+- A checagem semanal continua (é ela que avisa de falhas novas descobertas no mundo). Em 2027-03-01 os 3 alertas aceitos vencem e o CI volta a cobrar: migrar para o Spring Boot 4 antes disso.
