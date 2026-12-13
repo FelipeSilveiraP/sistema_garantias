@@ -231,7 +231,17 @@ function validarAoDigitar(): void {
   const placa = el<HTMLInputElement>("placa");
   const cpf = el<HTMLInputElement>("cpf");
   const digitosCpf = (): string => cpf.value.replace(/\D/g, "");
-  placa.addEventListener("input", () => marcarErro("placa", erroPlaca(limparPlaca(placa.value), false)));
+  placa.addEventListener("input", () => {
+    // placa so tem letras e numeros (pedido do usuario, 2026-12-13): espaco, traco e simbolos
+    // nem entram no campo (inclusive colados), em maiusculas e no maximo 7
+    const limpo = limparPlaca(placa.value).slice(0, 7);
+    if (limpo !== placa.value) {
+      const fim = limparPlaca(placa.value.slice(0, placa.selectionStart ?? placa.value.length)).length;
+      placa.value = limpo;
+      placa.setSelectionRange(Math.min(fim, limpo.length), Math.min(fim, limpo.length));
+    }
+    marcarErro("placa", erroPlaca(limpo, false));
+  });
   placa.addEventListener("blur", () => {
     if (!placa.disabled && placa.value.trim()) marcarErro("placa", erroPlaca(limparPlaca(placa.value), true));
   });

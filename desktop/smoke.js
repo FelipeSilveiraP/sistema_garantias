@@ -195,6 +195,8 @@ async function executar() {
   await js("document.getElementById('btn-observacao').click()");
   teste("Clique na seta abre a observação", await js("document.getElementById('observacao').offsetParent !== null && document.getElementById('btn-observacao').getAttribute('aria-expanded') === 'true'"));
   // placa e CPF conferidos enquanto digita (regra propria, sem consulta externa)
+  await js("(() => { const p = document.getElementById('placa'); p.value = 'ab c-1 d23'; p.dispatchEvent(new Event('input')); })()");
+  teste("Placa não aceita espaço nem traço (fica ABC1D23)", (await js("document.getElementById('placa').value")) === "ABC1D23", await js("document.getElementById('placa').value"));
   await js("(() => { const p = document.getElementById('placa'); p.value = '1AB'; p.dispatchEvent(new Event('input')); })()");
   teste("Placa começando com número avisa na hora", await js("!document.querySelector('[data-erro-campo=placa]').classList.contains('hidden') && document.getElementById('placa').classList.contains('entrada-form--erro')"));
   await js("(() => { const p = document.getElementById('placa'); p.value = 'ABC1D23'; p.dispatchEvent(new Event('input')); })()");
